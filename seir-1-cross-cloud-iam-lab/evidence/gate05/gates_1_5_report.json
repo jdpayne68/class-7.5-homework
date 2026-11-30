@@ -1,0 +1,362 @@
+{
+  "generated_at_utc": "2026-11-29T03:47:42.997849+00:00",
+  "script": "1-5GatesChecker.py",
+  "configuration": {
+    "aws_region": "us-east-1",
+    "sso_region": "us-east-1",
+    "directory_name": "corp.balericabank.com",
+    "directory_edition": "Standard",
+    "instance_tag": "BALBANK-APP01",
+    "role_name": "BalericaLegacyBankEC2Role",
+    "entra_app_name": "AWS IAM Identity Center (successor to AWS Single Sign-On)",
+    "user_upn": "chewbacca@communitah.info",
+    "remote_windows_checks": true
+  },
+  "summary": {
+    "PASS": 44,
+    "FAIL": 0,
+    "ERROR": 0,
+    "MANUAL": 5
+  },
+  "results": [
+    {
+      "gate": 1,
+      "check": "AWS CLI installed",
+      "status": "PASS",
+      "detail": "/opt/homebrew/bin/aws"
+    },
+    {
+      "gate": 1,
+      "check": "AWS authentication",
+      "status": "PASS",
+      "detail": "Authenticated to AWS account 390402551087",
+      "evidence": {
+        "Account": "390402551087",
+        "Arn": "arn:aws:iam::390402551087:user/JPAdmin"
+      }
+    },
+    {
+      "gate": 1,
+      "check": "Managed Microsoft AD exists",
+      "status": "PASS",
+      "detail": "corp.balericabank.com -> d-906666726f",
+      "evidence": {
+        "DirectoryId": "d-906666726f",
+        "Name": "corp.balericabank.com",
+        "ShortName": "BALBANK"
+      }
+    },
+    {
+      "gate": 1,
+      "check": "Directory status",
+      "status": "PASS",
+      "detail": "Stage='Active'; expected 'Active'."
+    },
+    {
+      "gate": 1,
+      "check": "Directory edition",
+      "status": "PASS",
+      "detail": "Edition='Standard'; expected 'Standard'."
+    },
+    {
+      "gate": 1,
+      "check": "Directory VPC recorded",
+      "status": "PASS",
+      "detail": "VpcId='vpc-0e22b4468daec8759'"
+    },
+    {
+      "gate": 1,
+      "check": "Two directory subnets",
+      "status": "PASS",
+      "detail": "Subnets=['subnet-095453f0f2ed18b81', 'subnet-0c9dcbacb839ff33d']"
+    },
+    {
+      "gate": 1,
+      "check": "Two distinct Availability Zones",
+      "status": "PASS",
+      "detail": "AvailabilityZones=['us-east-1a', 'us-east-1b']"
+    },
+    {
+      "gate": 1,
+      "check": "Two directory DNS addresses",
+      "status": "PASS",
+      "detail": "DnsIpAddrs=['10.20.20.35', '10.20.10.178']"
+    },
+    {
+      "gate": 1,
+      "check": "Directory VPC default tenancy",
+      "status": "PASS",
+      "detail": "InstanceTenancy='default', CIDR='10.20.0.0/16'"
+    },
+    {
+      "gate": 2,
+      "check": "Balerica EC2 IAM role exists",
+      "status": "PASS",
+      "detail": "Role=BalericaLegacyBankEC2Role",
+      "evidence": {
+        "Arn": "arn:aws:iam::390402551087:role/BalericaLegacyBankEC2Role"
+      }
+    },
+    {
+      "gate": 2,
+      "check": "Required SSM IAM policies",
+      "status": "PASS",
+      "detail": "Both required managed policies are attached.",
+      "evidence": {
+        "AttachedPolicyNames": [
+          "AmazonSSMDirectoryServiceAccess",
+          "AmazonSSMManagedInstanceCore"
+        ]
+      }
+    },
+    {
+      "gate": 2,
+      "check": "BALBANK-APP01 exists",
+      "status": "PASS",
+      "detail": "InstanceId=i-0530122d10265c30a, State=running"
+    },
+    {
+      "gate": 2,
+      "check": "BALBANK-APP01 running",
+      "status": "PASS",
+      "detail": "State='running'; expected 'running'."
+    },
+    {
+      "gate": 2,
+      "check": "Instance VPC matches directory VPC",
+      "status": "PASS",
+      "detail": "InstanceVpc=vpc-0e22b4468daec8759, DirectoryVpc=vpc-0e22b4468daec8759"
+    },
+    {
+      "gate": 2,
+      "check": "EC2 instance profile attached",
+      "status": "PASS",
+      "detail": "arn:aws:iam::390402551087:instance-profile/BalericaLegacyBankEC2Role"
+    },
+    {
+      "gate": 2,
+      "check": "Instance profile contains expected role",
+      "status": "PASS",
+      "detail": "Profile=BalericaLegacyBankEC2Role, Roles=['BalericaLegacyBankEC2Role']"
+    },
+    {
+      "gate": 2,
+      "check": "SSM managed-node status",
+      "status": "PASS",
+      "detail": "PingStatus='Online'",
+      "evidence": {
+        "AgentVersion": "3.3.5828.0",
+        "PlatformName": "Microsoft Windows Server 2025 Datacenter"
+      }
+    },
+    {
+      "gate": 2,
+      "check": "Windows domain membership",
+      "status": "PASS",
+      "detail": "Domain='corp.balericabank.com', PartOfDomain='True'"
+    },
+    {
+      "gate": 2,
+      "check": "Windows secure channel",
+      "status": "PASS",
+      "detail": "Test-ComputerSecureChannel='True'"
+    },
+    {
+      "gate": 2,
+      "check": "Domain controller discovery",
+      "status": "PASS",
+      "detail": "nltest located a domain controller.",
+      "evidence": {
+        "SSMCommandId": "d4d5b342-7edb-486b-9e33-1a50da62badb"
+      }
+    },
+    {
+      "gate": 3,
+      "check": "AWS Organizations exists",
+      "status": "PASS",
+      "detail": "OrganizationId='o-42jyz2ur9v'"
+    },
+    {
+      "gate": 3,
+      "check": "Organizations all features",
+      "status": "PASS",
+      "detail": "FeatureSet='ALL'; expected 'ALL'."
+    },
+    {
+      "gate": 3,
+      "check": "Management-account context",
+      "status": "PASS",
+      "detail": "Current account is the management account (390402551087)."
+    },
+    {
+      "gate": 3,
+      "check": "Organization IAM Identity Center instance",
+      "status": "PASS",
+      "detail": "InstanceArn=arn:aws:sso:::instance/ssoins-7223b71a0d1998d6"
+    },
+    {
+      "gate": 3,
+      "check": "IAM Identity Center status",
+      "status": "PASS",
+      "detail": "Status='ACTIVE'; expected 'ACTIVE'."
+    },
+    {
+      "gate": 3,
+      "check": "IAM Identity Center primary region",
+      "status": "PASS",
+      "detail": "PrimaryRegion='us-east-1'; expected 'us-east-1'."
+    },
+    {
+      "gate": 3,
+      "check": "Identity Center owner is management account",
+      "status": "PASS",
+      "detail": "OwnerAccountId=390402551087, ManagementAccountId=390402551087"
+    },
+    {
+      "gate": 3,
+      "check": "Identity Store ID",
+      "status": "PASS",
+      "detail": "IdentityStoreId='d-9067da39ae'"
+    },
+    {
+      "gate": 3,
+      "check": "Permission-set API available",
+      "status": "PASS",
+      "detail": "Permission-set API succeeded; 0 set(s) currently exist."
+    },
+    {
+      "gate": 3,
+      "check": "AWS access portal URL",
+      "status": "MANUAL",
+      "detail": "Verify the AWS access portal URL in IAM Identity Center > Dashboard/Settings."
+    },
+    {
+      "gate": 4,
+      "check": "Azure CLI installed",
+      "status": "PASS",
+      "detail": "/opt/homebrew/bin/az"
+    },
+    {
+      "gate": 4,
+      "check": "Azure/Entra authentication",
+      "status": "PASS",
+      "detail": "TenantId='9f00f448-86e9-4eb7-92f2-32e4c4976458', User='jdpayne68@outlook.com'"
+    },
+    {
+      "gate": 4,
+      "check": "AWS IAM Identity Center enterprise application",
+      "status": "PASS",
+      "detail": "ObjectId=b5c33bf2-c993-41c8-b1e5-ff4139c4bdf6, AppId=0240af72-647a-4437-8f82-b2c6a7e1dac2"
+    },
+    {
+      "gate": 4,
+      "check": "Enterprise application enabled",
+      "status": "PASS",
+      "detail": "accountEnabled=True"
+    },
+    {
+      "gate": 4,
+      "check": "Enterprise application SSO mode",
+      "status": "PASS",
+      "detail": "preferredSingleSignOnMode='saml'."
+    },
+    {
+      "gate": 4,
+      "check": "SCIM provisioning not required yet",
+      "status": "MANUAL",
+      "detail": "Gate 04/05 should not require SCIM. Verify Provisioning is not treated as a prerequisite until Gate 06."
+    },
+    {
+      "gate": 5,
+      "check": "Entra SAML mode",
+      "status": "PASS",
+      "detail": "Enterprise application reports SAML SSO mode."
+    },
+    {
+      "gate": 5,
+      "check": "Entra SAML Reply/ACS URL present",
+      "status": "PASS",
+      "detail": "2 reply URL(s) exposed by Graph.",
+      "evidence": {
+        "replyUrls": [
+          "https://us-east-1.sso.signin.aws/platform/saml/acs/75732d656173742d312d70805440-8f9d-4450-8cf9-5614ecc37cbc",
+          "https://us-east-1.signin.aws/platform/saml/acs/75732d656173742d312d70805440-8f9d-4450-8cf9-5614ecc37cbc"
+        ]
+      }
+    },
+    {
+      "gate": 5,
+      "check": "Entra SAML identifier present",
+      "status": "PASS",
+      "detail": "2 service principal identifier(s) present.",
+      "evidence": {
+        "servicePrincipalNames": [
+          "0240af72-647a-4437-8f82-b2c6a7e1dac2",
+          "https://us-east-1.signin.aws.amazon.com/platform/saml/d-9067da39ae"
+        ]
+      }
+    },
+    {
+      "gate": 5,
+      "check": "Entra test user exists",
+      "status": "PASS",
+      "detail": "UPN='chewbacca@communitah.info'"
+    },
+    {
+      "gate": 5,
+      "check": "Entra test user is Member",
+      "status": "PASS",
+      "detail": "UserType='Member'; expected 'Member'."
+    },
+    {
+      "gate": 5,
+      "check": "Entra test user enabled",
+      "status": "PASS",
+      "detail": "accountEnabled=True"
+    },
+    {
+      "gate": 5,
+      "check": "Test user directly assigned to Entra enterprise app",
+      "status": "PASS",
+      "detail": "Direct enterprise-app assignment found."
+    },
+    {
+      "gate": 5,
+      "check": "Matching IAM Identity Center username",
+      "status": "PASS",
+      "detail": "Entra UPN='chewbacca@communitah.info', IdentityCenter UserName='chewbacca@communitah.info'",
+      "evidence": {
+        "UserId": "c4c83448-f021-709f-0718-a6750274b34b"
+      }
+    },
+    {
+      "gate": 5,
+      "check": "AWS identity source = External identity provider",
+      "status": "MANUAL",
+      "detail": "AWS CLI does not expose a simple read-only current identity-source type in sso-admin. Verify IAM Identity Center > Settings > Identity source shows 'External identity provider'."
+    },
+    {
+      "gate": 5,
+      "check": "Provisioning remains manual before Gate 06",
+      "status": "MANUAL",
+      "detail": "Verify AWS shows manual provisioning / SCIM is not yet configured."
+    },
+    {
+      "gate": 5,
+      "check": "Entra sign-in evidence",
+      "status": "PASS",
+      "detail": "Latest AWS IAM Identity Center sign-in succeeded at 2026-11-29T03:36:09Z.",
+      "evidence": {
+        "createdDateTime": "2026-11-29T03:36:09Z",
+        "appDisplayName": "AWS IAM Identity Center (successor to AWS Single Sign-On)",
+        "conditionalAccessStatus": "notApplied"
+      }
+    },
+    {
+      "gate": 5,
+      "check": "SP-initiated SAML authentication",
+      "status": "MANUAL",
+      "detail": "Use a fresh private/incognito browser: open the AWS access portal, authenticate through Entra, and verify the AWS portal loads. An empty account list is acceptable at Gate 05."
+    }
+  ]
+}

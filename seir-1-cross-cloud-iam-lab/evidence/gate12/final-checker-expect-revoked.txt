@@ -1,0 +1,268 @@
+============================================================================
+SEIR FOUNDATIONS - BALERICA BANK - FINAL ALL GATES CHECKER
+============================================================================
+Primary design: read-only cloud verification.
+Gate 02 uses SSM only for read-only PowerShell queries unless skipped.
+Gate 10/11 use EC2 --dry-run only when --operator-profile is supplied.
+Gate 12 expects ACCESS-OFF only when --expect-revoked is supplied.
+
+=== GATE 01: AWS MANAGED MICROSOFT AD ===
+[GATE 01] PASS   AWS CLI installed
+           /opt/homebrew/bin/aws
+[GATE 01] PASS   AWS authentication
+           Authenticated to AWS account 390402551087
+[GATE 01] PASS   Managed Microsoft AD exists
+           corp.balericabank.com -> d-906666726f
+[GATE 01] PASS   Directory status
+           Stage='Active'; expected 'Active'.
+[GATE 01] PASS   Directory edition
+           Edition='Standard'; expected 'Standard'.
+[GATE 01] PASS   Directory VPC recorded
+           VpcId='vpc-0e22b4468daec8759'
+[GATE 01] PASS   Two directory subnets
+           Subnets=['subnet-095453f0f2ed18b81', 'subnet-0c9dcbacb839ff33d']
+[GATE 01] PASS   Two distinct Availability Zones
+           AvailabilityZones=['us-east-1a', 'us-east-1b']
+[GATE 01] PASS   Two directory DNS addresses
+           DnsIpAddrs=['10.20.20.35', '10.20.10.178']
+[GATE 01] PASS   Directory VPC default tenancy
+           InstanceTenancy='default', CIDR='10.20.0.0/16'
+
+=== GATE 02: BALBANK-APP01 DOMAIN JOIN ===
+[GATE 02] PASS   Balerica EC2 IAM role exists
+           Role=BalericaLegacyBankEC2Role
+[GATE 02] PASS   Required SSM IAM policies
+           Both required managed policies are attached.
+[GATE 02] PASS   BALBANK-APP01 exists
+           InstanceId=i-0530122d10265c30a, State=running
+[GATE 02] PASS   BALBANK-APP01 running
+           State='running'; expected 'running'.
+[GATE 02] PASS   Instance VPC matches directory VPC
+           InstanceVpc=vpc-0e22b4468daec8759, DirectoryVpc=vpc-0e22b4468daec8759
+[GATE 02] PASS   EC2 instance profile attached
+           arn:aws:iam::390402551087:instance-profile/BalericaLegacyBankEC2Role
+[GATE 02] PASS   Instance profile contains expected role
+           Profile=BalericaLegacyBankEC2Role, Roles=['BalericaLegacyBankEC2Role']
+[GATE 02] PASS   SSM managed-node status
+           PingStatus='Online'
+[GATE 02] PASS   Windows domain membership
+           Domain='corp.balericabank.com', PartOfDomain='True'
+[GATE 02] PASS   Windows secure channel
+           Test-ComputerSecureChannel='True'
+[GATE 02] PASS   Domain controller discovery
+           nltest located a domain controller.
+
+=== GATE 03: AWS IAM IDENTITY CENTER ===
+[GATE 03] PASS   AWS Organizations exists
+           OrganizationId='o-42jyz2ur9v'
+[GATE 03] PASS   Organizations all features
+           FeatureSet='ALL'; expected 'ALL'.
+[GATE 03] PASS   Management-account context
+           Current account is the management account (390402551087).
+[GATE 03] PASS   Organization IAM Identity Center instance
+           InstanceArn=arn:aws:sso:::instance/ssoins-7223b71a0d1998d6
+[GATE 03] PASS   IAM Identity Center status
+           Status='ACTIVE'; expected 'ACTIVE'.
+[GATE 03] PASS   IAM Identity Center primary region
+           PrimaryRegion='us-east-1'; expected 'us-east-1'.
+[GATE 03] PASS   Identity Center owner is management account
+           OwnerAccountId=390402551087, ManagementAccountId=390402551087
+[GATE 03] PASS   Identity Store ID
+           IdentityStoreId='d-9067da39ae'
+[GATE 03] PASS   Permission-set API available
+           Permission-set API succeeded; 1 set(s) currently exist.
+[GATE 03] MANUAL AWS access portal URL
+           Verify the AWS access portal URL in IAM Identity Center > Dashboard/Settings.
+
+=== GATE 04: ENTRA ENTERPRISE APPLICATION ===
+[GATE 04] PASS   Azure CLI installed
+           /opt/homebrew/bin/az
+[GATE 04] PASS   Azure/Entra authentication
+           TenantId='9f00f448-86e9-4eb7-92f2-32e4c4976458', User='jdpayne68@outlook.com'
+[GATE 04] PASS   AWS IAM Identity Center enterprise application
+           ObjectId=b5c33bf2-c993-41c8-b1e5-ff4139c4bdf6, AppId=0240af72-647a-4437-8f82-b2c6a7e1dac2
+[GATE 04] PASS   Enterprise application enabled
+           accountEnabled=True
+[GATE 04] PASS   Enterprise application SSO mode
+           preferredSingleSignOnMode='saml'.
+[GATE 04] MANUAL SCIM provisioning not required yet
+           Gate 04/05 should not require SCIM. Verify Provisioning is not treated as a prerequisite until Gate 06.
+
+=== GATE 05: ENTRA -> AWS SAML FEDERATION ===
+[GATE 05] PASS   Entra SAML mode
+           Enterprise application reports SAML SSO mode.
+[GATE 05] PASS   Entra SAML Reply/ACS URL present
+           2 reply URL(s) exposed by Graph.
+[GATE 05] PASS   Entra SAML identifier present
+           2 service principal identifier(s) present.
+[GATE 05] PASS   Entra test user exists
+           UPN='chewbacca@communitah.info'
+[GATE 05] PASS   Entra test user is Member
+           UserType='Member'; expected 'Member'.
+[GATE 05] PASS   Entra test user enabled
+           accountEnabled=True
+[GATE 05] PASS   Test user directly assigned to Entra enterprise app
+           Direct enterprise-app assignment found.
+[GATE 05] PASS   Matching IAM Identity Center username
+           Entra UPN='chewbacca@communitah.info', IdentityCenter UserName='chewbacca@communitah.info'
+[GATE 05] MANUAL AWS identity source = External identity provider
+           AWS CLI does not expose a simple read-only current identity-source type in sso-admin. Verify IAM Identity Center > Settings > Identity source shows 'External identity provider'.
+[GATE 05] MANUAL Provisioning remains manual before Gate 06
+           Verify AWS shows manual provisioning / SCIM is not yet configured.
+[GATE 05] PASS   Entra sign-in evidence
+           Latest AWS IAM Identity Center sign-in succeeded at 2026-11-30T20:36:26Z.
+[GATE 05] MANUAL SP-initiated SAML authentication
+           Use a fresh private/incognito browser: open the AWS access portal, authenticate through Entra, and verify the AWS portal loads. An empty account list is acceptable at Gate 05.
+
+=== GATE 06: ENTRA -> AWS SCIM PROVISIONING ===
+[GATE 06] PASS   Entra provisioning job
+           Found 1 provisioning job(s); active=1.
+[GATE 06] PASS   SCIM-provisioned AWS identity objects
+           Found 3 expected Balerica group(s) in the IAM Identity Center identity store.
+[GATE 06] MANUAL SCIM endpoint/token handling
+           Verify AWS automatic provisioning is enabled and the SCIM token is stored securely. The checker intentionally never requests or prints the token.
+
+=== GATE 07: BALERICA ENTRA ACCESS GROUPS ===
+[GATE 07] PASS   Entra test user
+           UPN='chewbacca@communitah.info', ObjectId='996667ba-662c-4994-9048-d35d3c8e2b8e'
+[GATE 07] PASS   Entra group AWS_Balerica_ReadOnly
+           ObjectId=558042f7-13f4-4e74-8e54-895852b1b5db
+[GATE 07] PASS   Entra group AWS_Balerica_Operators
+           ObjectId=de96bc91-057f-4135-b9d7-99671abc6583
+[GATE 07] PASS   Entra group AWS_Balerica_Admins
+           ObjectId=505cc58e-3f33-4ecf-8e14-908e570b46e9
+[GATE 07] FAIL   AWS_Balerica_ReadOnly assigned to enterprise app
+           Group assignment missing.
+[GATE 07] FAIL   AWS_Balerica_Operators assigned to enterprise app
+           Group assignment missing.
+[GATE 07] FAIL   AWS_Balerica_Admins assigned to enterprise app
+           Group assignment missing.
+[GATE 07] FAIL   Gate 05 direct user assignment removed
+           Direct user assignment still exists; use group-based application assignment.
+[GATE 07] PASS   AWS Identity Store group AWS_Balerica_ReadOnly
+           GroupId=14a89478-d041-7085-35e5-ee96ae35c4a7
+[GATE 07] PASS   AWS Identity Store group AWS_Balerica_Operators
+           GroupId=e428a468-50e1-7083-e993-c1f9ac3bf791
+[GATE 07] PASS   AWS Identity Store group AWS_Balerica_Admins
+           GroupId=b4289428-d071-7043-7396-209a3f99522a
+[GATE 07] PASS   AWS test user
+           UserId=c4c83448-f021-709f-0718-a6750274b34b
+[GATE 07] PASS   Entra membership AWS_Balerica_ReadOnly
+           member=False, expected=False
+[GATE 07] PASS   Entra membership AWS_Balerica_Operators
+           member=False, expected=False
+[GATE 07] PASS   Entra membership AWS_Balerica_Admins
+           member=False, expected=False
+[GATE 07] PASS   AWS membership AWS_Balerica_ReadOnly
+           member=False, expected=False
+[GATE 07] PASS   AWS membership AWS_Balerica_Operators
+           member=False, expected=False
+[GATE 07] PASS   AWS membership AWS_Balerica_Admins
+           member=False, expected=False
+
+=== GATE 08: TAG THE BALERICA BANK AWS ESTATE ===
+[GATE 08] PASS   Balerica instance exists
+           InstanceId=i-0530122d10265c30a
+[GATE 08] PASS   BALBANK-APP01 tag Project
+           actual='BalericaBank', expected='BalericaBank'
+[GATE 08] PASS   BALBANK-APP01 tag Environment
+           actual='SEIR', expected='SEIR'
+[GATE 08] PASS   BALBANK-APP01 tag Application
+           actual='BalericaLegacyBank', expected='BalericaLegacyBank'
+[GATE 08] PASS   Balerica EBS volume tags
+           All attached EBS volumes carry the canonical Balerica tags.
+[GATE 08] PASS   Control resource exists
+           InstanceId=i-0dd6fa60eb3078153
+[GATE 08] PASS   Control resource tag Project
+           actual='OtherProject', expected='OtherProject'
+[GATE 08] PASS   Control resource tag Environment
+           actual='SEIR', expected='SEIR'
+[GATE 08] PASS   Control resource tag Application
+           actual='ControlResource', expected='ControlResource'
+[GATE 08] PASS   Positive/negative project boundary
+           Balerica Project='BalericaBank'; Control Project='OtherProject'
+[GATE 08] MANUAL Shared-resource ownership review
+           Verify shared VPC/subnet/security-group resources were not falsely tagged as Project=BalericaBank. This ownership judgment cannot be inferred safely from APIs alone.
+
+=== GATE 09: BALERICABANK-OPERATOR PERMISSION SET ===
+[GATE 09] PASS   BalericaBank-Operator permission set
+           PermissionSetArn=arn:aws:sso:::permissionSet/ssoins-7223b71a0d1998d6/ps-72234f3f20942f37
+[GATE 09] PASS   Permission-set session duration
+           SessionDuration='PT1H', expected='PT1H'
+[GATE 09] PASS   Inline policy
+           Inline policy retrieved and parsed successfully.
+[GATE 09] PASS   Policy allows ec2:DescribeInstances
+           Allowed.
+[GATE 09] PASS   Policy allows ec2:DescribeInstanceStatus
+           Allowed.
+[GATE 09] PASS   Policy allows ec2:DescribeTags
+           Allowed.
+[GATE 09] PASS   Tag-scoped ec2:StartInstances
+           Allowed only through a resource-scoped statement with both Project=BalericaBank and Environment=SEIR conditions.
+[GATE 09] PASS   Tag-scoped ec2:StopInstances
+           Allowed only through a resource-scoped statement with both Project=BalericaBank and Environment=SEIR conditions.
+[GATE 09] PASS   Tag-scoped ec2:RebootInstances
+           Allowed only through a resource-scoped statement with both Project=BalericaBank and Environment=SEIR conditions.
+[GATE 09] PASS   Policy does not allow ec2:TerminateInstances
+           No Allow statement covers this prohibited action.
+[GATE 09] PASS   Policy does not allow ec2:CreateTags
+           No Allow statement covers this prohibited action.
+[GATE 09] PASS   Policy does not allow ec2:DeleteTags
+           No Allow statement covers this prohibited action.
+[GATE 09] PASS   Policy does not allow iam:CreateRole
+           No Allow statement covers this prohibited action.
+[GATE 09] PASS   Policy does not allow sso-admin:CreatePermissionSet
+           No Allow statement covers this prohibited action.
+[GATE 09] PASS   Policy does not allow organizations:CreateAccount
+           No Allow statement covers this prohibited action.
+[GATE 09] PASS   AdministratorAccess not attached
+           AdministratorAccess is not attached.
+[GATE 09] PASS   Operators account assignment
+           AWS_Balerica_Operators is assigned to BalericaBank-Operator in the target account.
+[GATE 09] PASS   Permission set provisioned to account
+           Permission set is provisioned to the target account.
+[GATE 09] PASS   AWSReservedSSO role
+           Found 1 role(s) matching AWSReservedSSO_BalericaBank-Operator_*.
+
+=== GATE 10: POSITIVE END-TO-END AUTHORIZATION TEST ===
+[GATE 10] MANUAL Federated Operator CLI session
+           Provide --operator-profile after configuring an AWS CLI SSO profile for BalericaBank-Operator. The checker will then use safe EC2 --dry-run calls.
+
+=== GATE 11: NEGATIVE NON-BALERICA AUTHORIZATION TEST ===
+[GATE 11] MANUAL Negative authorization dry-run
+           Provide --operator-profile to test the same federated Operator session against NOT-BALERICA-TEST01 without changing instance state.
+
+=== GATE 12: ENTRA REVOCATION / ACCESS OFF ===
+[GATE 12] PASS   Entra Operators membership removed
+           member=False; expected=False
+[GATE 12] PASS   AWS Operators membership removed
+           member=False; expected=False after SCIM synchronization.
+[GATE 12] PASS   Permission-set infrastructure preserved
+           BalericaBank-Operator and its group-based account assignment remain in place; only the user's group membership changed.
+[GATE 12] MANUAL Fresh-session access-off proof
+           Existing AWS sessions can remain valid until expiration. Use a fresh/private browser or newly authenticated SSO session and prove BalericaBank-Operator is no longer obtainable by the removed user.
+
+============================================================================
+FINAL BALERICA BANK GATES 01-12 SUMMARY
+============================================================================
+Gate 01: PASS=10  FAIL=00  ERROR=00  MANUAL=00
+Gate 02: PASS=11  FAIL=00  ERROR=00  MANUAL=00
+Gate 03: PASS=09  FAIL=00  ERROR=00  MANUAL=01
+Gate 04: PASS=05  FAIL=00  ERROR=00  MANUAL=01
+Gate 05: PASS=09  FAIL=00  ERROR=00  MANUAL=03
+Gate 06: PASS=02  FAIL=00  ERROR=00  MANUAL=01
+Gate 07: PASS=14  FAIL=04  ERROR=00  MANUAL=00
+Gate 08: PASS=10  FAIL=00  ERROR=00  MANUAL=01
+Gate 09: PASS=19  FAIL=00  ERROR=00  MANUAL=00
+Gate 10: PASS=00  FAIL=00  ERROR=00  MANUAL=01
+Gate 11: PASS=00  FAIL=00  ERROR=00  MANUAL=01
+Gate 12: PASS=03  FAIL=00  ERROR=00  MANUAL=01
+----------------------------------------------------------------------------
+PASS   : 92
+FAIL   : 4
+ERROR  : 0
+MANUAL : 10
+
+JSON report: /Users/jacquespayne/Documents/Documents-MacBook-Pro/TheoWAF/class7.5/20261128/balerica_all_gates_report.json
+
+RESULT: NOT READY - resolve FAIL/ERROR items before sign-off.
